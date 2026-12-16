@@ -33925,7 +33925,9 @@ const clipPlanes = [
   new THREE.Plane(new THREE.Vector3(0,0,-1),0)
 ];
 const cutState = {xMin:0,xMax:100,yMin:0,yMax:100,zMin:0,zMax:100};
-const CUT_STORAGE_KEY = 'brandolff-tour3d-cortes-v2';
+// vistas salvas separadas por tour (cada tour publicado tem o seu caminho no site)
+const CUT_STORAGE_KEY = 'brandolff-tour3d-cortes-v3:' + (location.pathname.replace(/index\.html$/,'') || '/') + '|' + document.title;
+const CUT_STORAGE_OLD = 'brandolff-tour3d-cortes-v2';
 
 /* ---------- carregar modelo ---------- */
 const loader = new GLTFLoader();
@@ -34142,6 +34144,13 @@ var publicViews=[];
 function renderSavedCuts(){
   const box=document.getElementById('saved-cuts'); if(!box) return;
   box.innerHTML='';
+  let antigas=[]; try{ antigas=JSON.parse(localStorage.getItem(CUT_STORAGE_OLD)||'[]'); }catch(_){}
+  if(antigas.length){
+    const b=document.createElement('button'); b.className='el'; b.style.marginBottom='6px';
+    b.innerHTML='<span class="en">Vistas da versÃ£o antiga ('+antigas.length+'), salvas sem separar por tour</span><span class="eb">trazer para este</span>';
+    b.onclick=()=>{ if(!window.confirm('Trazer as '+antigas.length+' vistas antigas para este tour? Elas saem da lista antiga.')) return; storeSavedCuts(loadSavedCuts().concat(antigas)); try{localStorage.removeItem(CUT_STORAGE_OLD);}catch(_){} renderSavedCuts(); };
+    box.appendChild(b);
+  }
   const locais=loadSavedCuts();
   const ids=new Set(locais.map(v=>v.id).filter(Boolean));
   const pub=publicViews.filter(v=>!v.id||!ids.has(v.id));
